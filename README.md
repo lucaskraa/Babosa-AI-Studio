@@ -12,7 +12,7 @@ Estúdio local de vídeo por IA, sem API paga ou créditos do aplicativo. A inte
 ## Ativar geração de vídeo IA
 É preciso uma GPU NVIDIA compatível com CUDA para esta versão. O modo leve reduz a resolução, usa trechos de ~3 s e offload sequencial para RAM; ainda exige vários GB de VRAM e RAM, espaço em disco e tempo. O desempenho depende do hardware e não foi medido aqui. Não instale os modelos antes de verificar a configuração do PC.
 
-No PowerShell, na pasta do projeto, com o ambiente criado:
+Execute `instalar-video.bat` para instalar as dependências automaticamente em computadores com drivers NVIDIA recentes. Alternativamente, no PowerShell, na pasta do projeto, com o ambiente criado:
 ```powershell
 .\.venv\Scripts\python.exe -m pip install torch torchvision --index-url https://download.pytorch.org/whl/cu128
 .\.venv\Scripts\python.exe -m pip install -r requirements-video.txt
