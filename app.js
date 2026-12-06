@@ -1,6 +1,6 @@
-import {videoRequest,voiceRequest,requestCloud} from './cloud.js?v=2';
+import {videoRequest,voiceRequest,requestCloud} from './cloud.js?v=3';
 const $=id=>document.getElementById(id);
-const fresh=()=>({id:crypto.randomUUID(),model:'ltx',format:'vertical',seconds:5,prompt:'',speech:'',speaker:'design',style:'Natural Brazilian Portuguese, expressive comedic acting, clear pronunciation.',seed:42,image:null,video:null,audio:null,videoSeconds:null,audioSeconds:null,message:'Sem geração.'});
+const fresh=()=>({id:crypto.randomUUID(),model:'ltx',format:'vertical',seconds:3,prompt:'',speech:'',speaker:'design',style:'Natural Brazilian Portuguese, expressive comedic acting, clear pronunciation.',seed:42,image:null,video:null,audio:null,videoSeconds:null,audioSeconds:null,message:'Sem geração.'});
 let project={name:'Meu episódio',scenes:[fresh()]},selected=0,active=null,exporting=false,stopExport=false,token='',urls=[],finalUrl=null,db=null,saveChain=Promise.resolve();
 const fieldIds=['model','format','seconds','prompt','speech','speaker','style','seed'];
 function status(t){$('globalStatus').textContent=t;}
@@ -46,7 +46,7 @@ $('example').onclick=()=>{if(!busy()&&confirm('Carregar roteiro de exemplo no lu
 ['A young anthropomorphic rat in a hoodie hesitates nervously at a Brazilian dinner table, looking at his father. Dramatic close-up.','Pai... eu comecei a torcer pro São Paulo.','Young Brazilian male, nervous and hesitant.'],
 ['An angry father rat drops his fork, eyes wide, comically dramatic reaction.','CLEIDE! O NOSSO FILHO TÁ COM PROBLEMA!','Middle-aged Brazilian male, outraged, comedic.'],
 ['A mother rat in a kitchen apron calmly continues eating at the dinner table.','Calma, bonito. Eu sou palmeirense.','Brazilian female, dry sarcasm, calm.']];
-project={name:'A decepção da família',scenes:data.map(([prompt,speech,style])=>({...fresh(),prompt,speech,style,seconds:6}))};selected=0;});};
+project={name:'A decepção da família',scenes:data.map(([prompt,speech,style])=>({...fresh(),prompt,speech,style,seconds:5}))};selected=0;});};
 $('up').onclick=()=>change(()=>{if(selected>0){[project.scenes[selected-1],project.scenes[selected]]=[project.scenes[selected],project.scenes[selected-1]];selected--;}});
 $('down').onclick=()=>change(()=>{if(selected<project.scenes.length-1){[project.scenes[selected+1],project.scenes[selected]]=[project.scenes[selected],project.scenes[selected+1]];selected++;}});
 $('duplicate').onclick=()=>change(()=>{const s=selectedScene();project.scenes.splice(selected+1,0,{...s,id:crypto.randomUUID(),video:null,audio:null,videoSeconds:null,audioSeconds:null,message:'Sem geração.'});selected++;});
@@ -58,7 +58,7 @@ function extension(blob,kind){const t=blob.type;return kind==='video'?(t.include
 $('downloadVideo').onclick=()=>{const b=selectedScene().video;if(b)download(b,'cena-'+(selected+1)+'.'+extension(b,'video'));};
 $('downloadVoice').onclick=()=>{const b=selectedScene().audio;if(b)download(b,'voz-'+(selected+1)+'.'+extension(b,'audio'));};
 $('backup').onclick=()=>download(new Blob([JSON.stringify({version:2,name:project.name,scenes:project.scenes.map(({image,video,audio,videoSeconds,audioSeconds,...s})=>s)},null,2)],{type:'application/json'}),'babosa-roteiro.json');
-$('restore').onchange=async e=>{try{if(busy()||!e.target.files[0])return;const p=JSON.parse(await e.target.files[0].text());if(!Array.isArray(p.scenes)||!p.scenes.length)throw Error('Roteiro inválido.');if(!confirm('Substituir projeto atual pelo roteiro?'))return;const scenes=p.scenes.map(x=>{const s=fresh();for(const id of fieldIds){if(typeof x[id]==='string'||typeof x[id]==='number')s[id]=x[id];}s.model=['ltx','wan'].includes(s.model)?s.model:'ltx';s.format=s.format==='horizontal'?'horizontal':'vertical';s.seconds=[3,4,5,6,8,10].includes(Number(s.seconds))?Number(s.seconds):5;return s;});change(()=>{project={name:String(p.name||'Meu episódio'),scenes};selected=0;});}catch(e){error(e);}finally{$('restore').value='';}};
+$('restore').onchange=async e=>{try{if(busy()||!e.target.files[0])return;const p=JSON.parse(await e.target.files[0].text());if(!Array.isArray(p.scenes)||!p.scenes.length)throw Error('Roteiro inválido.');if(!confirm('Substituir projeto atual pelo roteiro?'))return;const scenes=p.scenes.map(x=>{const s=fresh();for(const id of fieldIds){if(typeof x[id]==='string'||typeof x[id]==='number')s[id]=x[id];}s.model=['ltx','wan'].includes(s.model)?s.model:'ltx';s.format=s.format==='horizontal'?'horizontal':'vertical';s.seconds=Math.max(2,Math.min(5,Number(s.seconds)||3));return s;});change(()=>{project={name:String(p.name||'Meu episódio'),scenes};selected=0;});}catch(e){error(e);}finally{$('restore').value='';}};
 function metadata(blob,kind){return new Promise((res,rej)=>{const el=document.createElement(kind==='video'?'video':'audio');const u=URL.createObjectURL(blob);let timer;const cleanup=()=>{clearTimeout(timer);el.removeAttribute('src');el.load();URL.revokeObjectURL(u);};el.preload='metadata';el.onloadedmetadata=()=>{const n=el.duration;cleanup();Number.isFinite(n)&&n>0?res(n):rej(Error('Duração de mídia inválida.'));};el.onerror=()=>{cleanup();rej(Error('Arquivo de mídia incompatível.'));};timer=setTimeout(()=>{cleanup();rej(Error('Não foi possível ler o arquivo.'));},15000);el.src=u;});}
 async function onImport(id,kind){const input=$(id),file=input.files[0];if(!file||busy())return;try{if(file.size>60*1024*1024)throw Error('Arquivo maior que 60 MB; selecione um trecho menor para evitar travamentos.');const scene=selectedScene();if(kind==='image'){if(!['image/png','image/jpeg','image/webp'].includes(file.type))throw Error('Use PNG, JPG ou WebP.');scene.image=file;}else{const n=await metadata(file,kind);scene[kind]=file;scene[kind+'Seconds']=n;scene.message='Arquivo importado.';}save();render();}catch(e){error(e);}finally{input.value='';}}
 $('image').onchange=()=>onImport('image','image');$('videoImport').onchange=()=>onImport('videoImport','video');$('audioImport').onchange=()=>onImport('audioImport','audio');
@@ -66,7 +66,8 @@ $('settings').onclick=()=>$('config').showModal();$('applyToken').onclick=()=>{i
 async function generate(s,kind,ctx){
   if(kind==='video'&&!s.prompt.trim())throw Error('Descreva a cena antes de gerar.');
   if(kind==='audio'&&!s.speech.trim())throw Error('Escreva a fala antes de gerar.');
-  if(kind==='video'&&s.model==='wan'&&s.seconds>5)throw Error('O Wan gera até 5 segundos por trecho. Diminua a duração ou escolha LTX.');
+  if(kind==='video'&&s.model==='wan'&&!s.image)throw Error('Envie uma imagem de referência para usar Wan.');
+  if(kind==='video'&&s.seconds>5)s.seconds=5;
   if(kind==='video'&&s.model==='ltx'&&s.speech.trim().split(/\s+/).length>s.seconds*3.2)throw Error('A fala está muito longa para esta cena. Divida em mais cenas para manter a qualidade.');
   const req=kind==='video'?videoRequest(s,s.image):voiceRequest(s);
   const report=m=>{s.message=m;status('Cena '+(project.scenes.indexOf(s)+1)+' · '+m);$('sceneStatus').textContent=m;};
