@@ -1,4 +1,4 @@
-import {videoRequest,voiceRequest,requestCloud} from './cloud.js?v=3';
+import {videoRequest,voiceRequest,requestCloud} from './cloud.js?v=4';
 const $=id=>document.getElementById(id);
 const fresh=()=>({id:crypto.randomUUID(),model:'ltx',format:'vertical',seconds:3,prompt:'',speech:'',speaker:'design',style:'Natural Brazilian Portuguese, expressive comedic acting, clear pronunciation.',seed:42,image:null,video:null,audio:null,videoSeconds:null,audioSeconds:null,message:'Sem geração.'});
 let project={name:'Meu episódio',scenes:[fresh()]},selected=0,active=null,exporting=false,stopExport=false,token='',urls=[],finalUrl=null,db=null,saveChain=Promise.resolve();
@@ -145,4 +145,4 @@ async function exportEpisode(){
   finally{rv.pause();ra.pause();rv.removeAttribute('src');rv.load();ra.removeAttribute('src');ra.load();if(videoUrl)URL.revokeObjectURL(videoUrl);if(audioUrl)URL.revokeObjectURL(audioUrl);stream?.getTracks().forEach(t=>t.stop());if(ac)await ac.close();exporting=false;render();}
 }
 $('export').onclick=exportEpisode;$('stopExport').onclick=()=>{stopExport=true;status('Cancelamento solicitado.');};
-(async()=>{try{db=await openDB();const p=await getStored();if(p&&Array.isArray(p.scenes)&&p.scenes.length)project=p;}catch(e){status('Salvamento automático indisponível neste navegador. Baixe os resultados manualmente.');}render();})();
+(async()=>{try{db=await openDB();const p=await getStored();if(p&&Array.isArray(p.scenes)&&p.scenes.length){project=p;for(const s of project.scenes)s.seconds=Math.max(2,Math.min(5,Number(s.seconds)||3));}}catch(e){status('Salvamento automático indisponível neste navegador. Baixe os resultados manualmente.');}render();})();
