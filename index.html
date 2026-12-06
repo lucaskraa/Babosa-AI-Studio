@@ -1,17 +1,35 @@
 <!doctype html>
-<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Babosa AI Studio — Episódio</title><link rel="stylesheet" href="episode.css?v=4"></head>
+<html lang="pt-BR">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Babosa Studio</title><link rel="stylesheet" href="studio.css"></head>
 <body>
-<header><a class="brand" href="./"><b>B.</b><span>babosa <small>AI STUDIO</small></span></a><button id="settings" class="ghost">Conectar conta</button></header>
-<main><div class="intro"><span class="overline">ESTÚDIO DE VÍDEO · V4</span><h1>Crie seu episódio.</h1><p>Uma imagem, um roteiro e um vídeo completo. A IA trabalha na nuvem.</p></div>
-<section class="card compose"><div class="labelrow"><label for="image">Imagem de referência <small>opcional</small></label><button id="removeImage" class="textbutton" hidden>Remover</button></div>
-<div id="drop" class="drop" tabindex="0" aria-label="Cole ou envie uma imagem de referência"><input id="image" type="file" accept="image/*" hidden><img id="imagePreview" alt="Referência do episódio" hidden><div id="dropText"><span class="upload">↑</span><strong>Cole, arraste ou envie uma imagem</strong><small>Ctrl + V · JPG, PNG ou WebP</small></div><button id="upload" class="ghost">Enviar imagem</button></div>
-<div class="labelrow"><label for="script">Roteiro ou prompt completo</label><button id="example" class="textbutton">Usar exemplo</button></div><textarea id="script" rows="9" placeholder="Cole a história inteira. Exemplo:&#10;Cena 1 — O almoço&#10;Uma família de ratos está à mesa.&#10;Filho: Pai, preciso te contar uma coisa...&#10;Pai: Pode falar, meu filho."></textarea>
-<div class="options"><label>Duração mínima<select id="duration"><option value="80">80 segundos</option><option value="100">1 min 40 s</option><option value="120">2 minutos</option><option value="180">3 minutos</option><option value="300">5 minutos</option></select></label><label>Formato<select id="format"><option value="vertical">Vertical · 9:16</option><option value="horizontal">Horizontal · 16:9</option></select></label><label>Áudio<select id="audioMode"><option value="native">Voz + som sincronizados</option><option value="exact">Voz separada · mais fiel ao texto</option></select></label></div>
-<details id="advanced"><summary>Direção, vozes e qualidade</summary><label>Estilo visual e áudio<textarea id="direction" rows="3" placeholder="Animação 3D, novela de humor absurdo, vozes brasileiras, efeitos de suspense..."></textarea></label><div id="voices"></div><label>Resolução do arquivo final<select id="quality"><option value="360">360p · mais leve</option><option value="480">480p · equilibrado</option><option value="720">720p · maior esforço no PC</option></select></label></details>
-<div class="actions"><button id="generate" class="primary">Gerar episódio completo <span>→</span></button><button id="plan" class="ghost">Ver plano</button></div><p class="muted">A duração de cada clipe é de até 5 s; o vídeo final reúne todos. Cotas da nuvem podem interromper a geração. O projeto retoma de onde parou.</p></section>
-<section class="card result"><div class="labelrow"><h2>Seu episódio</h2><span id="count" class="chip">Nenhum clipe</span></div><progress id="progress" max="1" value="0"></progress><p id="status" role="status" aria-live="polite">Pronto. Cole seu roteiro para começar.</p><div class="actions"><button id="stop" class="ghost" hidden>Cancelar</button><button id="export" class="ghost" disabled>Montar vídeo completo</button><a id="download" class="primary" download hidden>Baixar episódio</a></div><video id="finalPreview" controls playsinline preload="metadata" hidden></video>
-<details id="shotsDetails"><summary>Clipes e ajustes individuais</summary><div id="shots"></div><div id="shotPreview" hidden><h3 id="shotName"></h3><video id="clip" controls playsinline preload="metadata" hidden></video><audio id="voice" controls hidden></audio><label>Substituir vídeo<input id="importVideo" type="file" accept="video/*"></label><label>Substituir voz<input id="importAudio" type="file" accept="audio/*"></label><button id="retry" class="ghost">Gerar novamente este clipe</button></div></details>
-<p class="muted">Nenhum modelo de IA é baixado. A montagem final usa o navegador em baixa resolução e ocorre em tempo real.</p></section>
-<footer><a href="studio-classic.html">Abrir editor clássico</a> · <button id="reset" class="textbutton">Novo episódio</button> · <a href="https://huggingface.co/docs/hub/spaces-zerogpu" target="_blank" rel="noopener">Cotas da nuvem</a></footer></main>
-<dialog id="config"><form method="dialog"><div class="labelrow"><h2>Conectar Hugging Face</h2><button class="ghost" value="cancel">Fechar</button></div></form><p>O token é opcional e fica na memória desta aba. O plano gratuito tem uma cota diária; não é ilimitado.</p><label>Token<input id="token" type="password" autocomplete="off" placeholder="hf_..."></label><button id="connect" class="primary">Continuar</button><p><a href="https://huggingface.co/settings/tokens" target="_blank" rel="noopener">Criar token de acesso</a></p></dialog>
-<script type="module" src="episode.mjs?v=4"></script></body></html>
+<header><a class="brand" href="./"><span class="mark">b<span>.</span></span><span>Babosa<small>STUDIO</small></span></a><div class="row"><span id="connection" class="connection"><i></i> Motor não conectado</span><button id="connect" class="outline">Configurar</button></div></header>
+<main>
+<section class="intro"><span class="eyebrow">ESTÚDIO CRIATIVO</span><h1>Da ideia ao <em>vídeo.</em></h1><p>Escreva sua história. Nós cuidamos dos clipes, das vozes e da montagem.</p></section>
+<div class="workspace">
+<section class="composer">
+<div class="heading"><h2>Crie um vídeo</h2><button class="link" id="example">Exemplo</button></div>
+<label for="script">O que você quer criar?</label>
+<textarea id="script" rows="10" placeholder="Descreva a história, a ação e as falas dos personagens. Pode colar um roteiro completo..."></textarea>
+<div class="labelrow"><label>Referências visuais <span>opcional</span></label><small id="refcount">0/5</small></div>
+<div id="drop" class="drop" tabindex="0"><input type="file" id="images" accept="image/*" multiple hidden><span class="plus">+</span><div><strong>Adicionar imagens</strong><small>Cole, arraste ou envie seus personagens</small></div></div><div id="previews" class="refs"></div>
+<div class="options">
+<label>Formato<select id="ratio"><option value="9:16">9:16 · Vertical</option><option value="16:9">16:9 · Horizontal</option><option value="1:1">1:1 · Quadrado</option></select></label>
+<label>Duração mínima<select id="target"><option value="30">30 segundos</option><option value="60">1 minuto</option><option value="80" selected>80 segundos</option><option value="90">1 min 30 s</option><option value="120">2 minutos</option><option value="180">3 minutos</option><option value="300">5 minutos</option></select></label>
+<label>Estilo<select id="style"><option value="">Automático</option><option>Animação 3D semirrealista</option><option>Realismo cinematográfico</option><option>Documentário</option><option>Anime</option><option>Terror atmosférico</option><option>Animação 2D</option></select></label></div>
+<details><summary>Direção de voz e som</summary><label>Instruções de áudio<textarea id="audio" rows="3">Vozes naturais em português brasileiro, com emoções variadas, diálogos nítidos, sincronização labial, sons de ambiente coerentes e sem música de fundo.</textarea></label><label>Exportação<select id="quality"><option value="720">720p · alta</option><option value="480">480p · computador mais leve</option></select></label><label>Referência de áudio (opcional, 2–12 s)<input type="file" id="audio-file" accept="audio/*"></label><small>Áudio de referência será usado por todos os clipes. O modelo interpreta as falas, mas pode variar as palavras.</small></details>
+<div class="actionrow"><button id="generate" class="primary">Gerar vídeo <span>↗</span></button><button id="plan" class="outline">Revisar roteiro</button></div>
+<p class="note">Motor Flash 720p · processamento na nuvem · promoção gratuita sujeita à disponibilidade. Nunca usa automaticamente um modelo pago.</p>
+</section>
+<section class="output">
+<div class="heading"><h2>Seu vídeo</h2><span class="pill" id="count">Aguardando</span></div>
+<div class="display" id="empty"><div class="play">▷</div><strong>A história começa aqui.</strong><small>O vídeo completo aparecerá neste espaço.</small></div>
+<video id="final" playsinline controls hidden></video>
+<div class="progressArea"><progress id="progress" max="1" value="0"></progress><p id="status" aria-live="polite" role="status">Conecte o motor de vídeo para começar.</p><div class="actionrow"><button id="stop" class="outline" hidden>Cancelar</button><button id="assemble" class="outline" disabled>Montar vídeo</button><a id="download" class="primary" download hidden>Baixar vídeo</a></div></div>
+<details id="timeline"><summary>Clipes do projeto</summary><div id="shots"></div><video id="clip" playsinline controls hidden></video></details>
+</section>
+</div>
+<footer><span>Babosa Studio · v5 experimental</span><button id="reset" class="link">Novo projeto</button></footer>
+</main>
+<dialog id="setup"><form method="dialog" class="heading"><h2>Conectar estúdio</h2><button class="outline" value="close">Fechar</button></form><p>Use o endereço do servidor privado e o código de acesso. A chave da IA permanece no servidor, não no navegador.</p><label>Endereço do servidor<input id="endpoint" type="url" placeholder="https://seu-worker.workers.dev"></label><label>Código de acesso<input id="access" type="password" autocomplete="off"></label><button class="primary" id="apply">Verificar conexão</button><p id="setup-status" role="status"></p></dialog>
+<script type="module" src="studio.mjs"></script>
+</body></html>
