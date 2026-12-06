@@ -11,7 +11,7 @@ JOBS.mkdir(exist_ok=True)
 STATE={}
 LOCK=threading.Lock()
 RENDER_LOCK=threading.Lock()
-ASSETS={'/':'index.html','/index.html':'index.html','/app.js':'app.js','/style.css':'style.css'}
+ASSETS={'/':'index.html','/index.html':'index.html','/app.js':'app.js','/style.css':'style.css','/cloud.js':'cloud.js'}
 
 def save_media(data, folder, name, kind):
     if not data: return None
@@ -76,21 +76,7 @@ class Handler(BaseHTTPRequestHandler):
             return self.json(403,{'error':'Origem não autorizada.'})
         path=urlsplit(self.path).path
         if path=='/api/jobs':
-            folder=None
-            try:
-                n=int(self.headers.get('Content-Length','0'))
-                if not 0<n<=200*1024*1024: raise ValueError('Envio vazio ou maior que 200 MB.')
-                payload=json.loads(self.rfile.read(n))
-                job=uuid.uuid4().hex
-                folder=JOBS/job;folder.mkdir()
-                project=validate(payload,folder)
-                if not shutil.which('ffmpeg'):raise ValueError('FFmpeg não encontrado no PATH.')
-                with LOCK: STATE[job]={'status':'queued','scene':0,'total':len(project['scenes']),'message':'Na fila local','cancel':False}
-                threading.Thread(target=worker,args=(job,project,folder),daemon=True).start()
-                self.json(202,{'id':job})
-            except Exception as ex:
-                if folder:shutil.rmtree(folder,ignore_errors=True)
-                self.json(400,{'error':str(ex)})
+            return self.json(410,{'error':'Modo IA local desativado por segurança. Use a versão Cloud no GitHub Pages.'})
         elif re.fullmatch(r'/api/jobs/[0-9a-f]{32}/cancel',path):
             job=path.split('/')[-2]
             with LOCK:
