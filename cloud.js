@@ -1,22 +1,19 @@
 // The actual inference occurs in public Hugging Face Spaces, not in the browser.
 export const PROVIDERS = Object.freeze({
-  ltx: 'Lightricks/ltx-2',
+  ltx: 'Lightricks/LTX-2.5',
   wanImage: 'zerogpu-aoti/wan2-2-fp8da-aoti-faster',
-  wanText: 'zerogpu-aoti/wan2-2-fp8da-aoti',
   voice: 'Qwen/Qwen3-TTS'
 });
 export const negative='Blurry, jitter, inconsistent characters, distorted hands and face, subtitles, text, watermark.';
 export function videoRequest(scene, file=null){
   const seed=Math.max(0,Math.min(2147483647,Number(scene.seed)||0));
-  const seconds=Math.max(1,Math.min(scene.model==='wan'?5:10,Number(scene.seconds)||4));
+  const seconds=Math.max(1,Math.min(5,Number(scene.seconds)||3));
   const prompt=scene.prompt.trim();
-  if(scene.model==='wan') return file?
-    {provider:PROVIDERS.wanImage, endpoint:'/generate_video',args:[file,prompt,4,negative,seconds,1,1,seed,false]}:
-    {provider:PROVIDERS.wanText, endpoint:'/generate_video',args:[prompt,negative,seconds,1,3,4,seed,false]};
+  if(scene.model==='wan'){if(!file)throw Error('Envie uma imagem de referência para usar Wan.');return {provider:PROVIDERS.wanImage, endpoint:'/generate_video',args:[file,prompt,4,negative,seconds,1,1,seed,false]};}
   const speech=scene.speech.trim();
   const full=prompt+(speech?'\nThe speaking character says exactly this dialogue in Brazilian Portuguese (pt-BR): "'+speech+'". Voice and delivery: '+scene.style+'. Natural lip movements synchronized with speech, clear dialogue, subtle environmental sound. No subtitles.':'\nNatural ambient audio, no speech unless specified.');
   const vertical=scene.format==='vertical';
-  return {provider:PROVIDERS.ltx,endpoint:'/generate_video',args:[file,full,seconds,false,negative,seed,false,25,3,vertical?832:480,vertical?480:832]};
+  return {provider:PROVIDERS.ltx,endpoint:'/run',args:[full,file,vertical?896:512,vertical?512:896,seconds,seed,'conv',false,false,false]};
 }
 export function voiceRequest(scene){
   const text=scene.speech.trim(),style=scene.style.trim()||'Natural Brazilian Portuguese conversation, expressive and clear.';
@@ -65,6 +62,9 @@ export async function requestCloud(req,token,kind,ctx,report){
   }catch(e){
     if(ctx.timedOut)throw Error('O serviço demorou demais. Tente novamente mais tarde.');
     if(ctx.cancelled)throw Error('Tarefa cancelada.');
+    const msg=e?.message||String(e);
+    if(/503|502|504|unavailable/i.test(msg))throw Error('O motor remoto está indisponível. Tente outra opção ou mais tarde. ('+msg+')');
+    if(/quota|gpu time|exceeded|429/i.test(msg))throw Error('Cota ou fila do serviço remoto: '+msg+' · Você pode conectar sua conta gratuita ou tentar novamente mais tarde.');
     throw e;
   }finally{clearTimeout(timer);ctx.job=null;try{client?.close?.();}catch{}}
 }
