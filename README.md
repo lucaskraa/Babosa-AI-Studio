@@ -1,40 +1,28 @@
-# Babosa AI Studio — v0.1
+# Babosa AI Studio — Cloud v0.2
 
-Estúdio local de vídeo por IA, sem API paga ou créditos do aplicativo. A interface é HTML/CSS/JS; o servidor local usa a biblioteca padrão do Python. O vídeo é criado pelo modelo LTX-Video 2B (texto/imagem para vídeo via Diffusers), não por uma animação de slides. As vozes são geradas por Piper (leve, CPU) ou Qwen3-TTS VoiceDesign (expressiva, mais pesada). FFmpeg monta o resultado.
+**Sem instalação e sem modelos de IA no seu PC.** A versão anterior exigia CUDA e podia esgotar VRAM/RAM; a geração local foi desativada. Abra a interface em https://lucaskraa.github.io/Babosa-AI-Studio/ (GitHub Pages). O repositório contém o código estático.
 
-## Windows: começar
-1. Instale Python 3.11 de 64 bits e FFmpeg (disponível no PATH). Por exemplo, no terminal: `winget install Gyan.FFmpeg` e abra um terminal novo.
-2. Baixe/clique em Code > Download ZIP neste repositório e extraia a pasta.
-3. Execute `instalar-vozes.bat` para criar o ambiente virtual e baixar a voz brasileira inicial.
-4. Execute `iniciar.bat`. O navegador abrirá http://127.0.0.1:8765.
-5. Para testar a montagem sem GPU, importe um MP4, escreva uma fala, selecione a voz instalada e gere seu episódio. Sem fala, não precisa instalar a voz.
+## Como funciona
+1. Adicione as cenas e suas imagens de referência, descreva a ação e escreva o diálogo curto em português.
+2. Escolha LTX-2 para áudio e vídeo juntos, ou Wan 2.2 para cenas visuais. Clique em gerar. A IA roda em um Space remoto, não no navegador.
+3. Qwen3-TTS gera falas separadas com estilo e voz selecionados. Use uma fala por cena para preservar a identidade vocal.
+4. Revise cada resultado. Pode gerar novamente, baixar/importar vídeos e áudios, ou gerar as cenas pendentes em fila sequencial. Cenas concluídas são armazenadas em IndexedDB.
+5. Quando todas as cenas tiverem vídeo, exporte o episódio. A exportação usa MediaRecorder do navegador (480p padrão, 720p opcional, MP4 quando suportado, senão WebM). Mantenha a aba aberta; ocorre em tempo real, sem carregar IA local. Vídeo mais curto que a voz mantém o último quadro até o áudio terminar. Voz separada substitui o áudio original da cena.
 
-## Ativar geração de vídeo IA
-É preciso uma GPU NVIDIA compatível com CUDA para esta versão. O modo leve reduz a resolução, usa trechos de ~3 s e offload sequencial para RAM; ainda exige vários GB de VRAM e RAM, espaço em disco e tempo. O desempenho depende do hardware e não foi medido aqui. Não instale os modelos antes de verificar a configuração do PC.
+A interface salva o roteiro e os resultados no armazenamento deste navegador. Baixar roteiro em JSON salva o texto/configuração, não os arquivos de mídia.
 
-Execute `instalar-video.bat` para instalar as dependências automaticamente em computadores com drivers NVIDIA recentes. Alternativamente, no PowerShell, na pasta do projeto, com o ambiente criado:
-```powershell
-.\.venv\Scripts\python.exe -m pip install torch torchvision --index-url https://download.pytorch.org/whl/cu128
-.\.venv\Scripts\python.exe -m pip install -r requirements-video.txt
-.\.venv\Scripts\python.exe -c "import torch; print(torch.cuda.is_available()); print(torch.cuda.get_device_name(0) if torch.cuda.is_available() else 'Sem CUDA')"
-```
-Use a versão CUDA do [instalador oficial do PyTorch](https://pytorch.org/get-started/locally/) adequada ao seu driver; acima é um exemplo para drivers recentes. Na primeira inferência, o modelo é baixado automaticamente do Hugging Face (vários GB). O prompt visual funciona melhor em inglês. Se o computador suportar, pode definir `$env:BABOSA_OFFLOAD='model'` para execução mais rápida e maior consumo de memória, antes de abrir o servidor.
+## Nuvem, cotas e privacidade
+Integrações com os Spaces públicos:
+- [Lightricks/ltx-2](https://huggingface.co/spaces/Lightricks/ltx-2): vídeo/áudio nativo, até 10s por cena.
+- [Wan 2.2 I2V](https://huggingface.co/spaces/zerogpu-aoti/wan2-2-fp8da-aoti-faster): animação de imagem até 5s.
+- [Wan 2.2 T2V](https://huggingface.co/spaces/zerogpu-aoti/wan2-2-fp8da-aoti): texto para vídeo até 5s; formato nativo horizontal.
+- [Qwen3-TTS](https://huggingface.co/spaces/Qwen/Qwen3-TTS): voz portuguesa e desenho de voz.
 
-## Vozes
-- Baixe mais vozes Piper pelo comando `.\.venv\Scripts\python.exe -m piper.download_voices`, escolhendo modelos pt_BR e usando `--data-dir voices`.
-- Opcional: em outro ambiente Python 3.11, instale PyTorch apropriado, `qwen-tts` e `soundfile`. Defina `$env:BABOSA_QWEN_PYTHON='C:\caminho\para\python.exe'` e inicie o servidor nessa sessão. O Qwen recebe instruções de atuação e gera a fala; precisa baixar pesos e pode ser lento na CPU. Voices são desenhadas por fala; timbre constante ainda não é garantido.
+Os parâmetros foram conferidos no código público dos Spaces. Eles são serviços externos, sujeitos a filas, cotas, indisponibilidade, alterações e restrição de acesso. A conta/token é opcional e mantida apenas em memória da aba, nunca enviada ao GitHub. A geração envia seu prompt/imagem para o provider selecionado; não use material privado. Não há promessa de geração ilimitada gratuita; confira [cotas oficiais](https://huggingface.co/docs/hub/spaces-zerogpu). LTX-2 pode exigir uma cota maior do que a anônima. Se um Space recusar a API, abra o serviço diretamente e importe o resultado. Não há cobranças iniciadas pelo app.
 
-## Fluxo
-Adicione quantas cenas desejar. Para diálogos, coloque cada fala e seu personagem em sua própria cena e reutilize as imagens. O tempo de fala nunca é cortado: o motor estende a geração quando preciso. Cada trecho IA seguinte parte do último quadro do anterior. A geração funciona em fila local e pode ser cancelada; arquivos permanecem em `renders/`. O projeto pode ser salvo e reaberto em JSON.
+A sincronização do áudio nativo do LTX é gerada pelo modelo, sem garantia de fala palavra por palavra. Qwen preserva o texto, mas substituir o áudio não faz sincronização labial posterior. Qualidade e coerência entre cenas dependem dos modelos, prompts e imagens.
 
-## Limitações reais
-- Não há serviço ilimitado grátis na nuvem; o processamento é local, com custo de eletricidade e tempo.
-- O GitHub Pages pode exibir a interface, mas não executar Python, CUDA ou FFmpeg. Use o servidor local para gerar.
-- Saída MP4 720p ampliada a partir da resolução gerada. O modo leve sacrifica detalhe.
-- LTX-Video 2B é um modelo de vídeo sem áudio. A voz é sobreposta; a boca não é sincronizada com precisão. A versão seguinte pode integrar um motor de vídeo guiado por áudio. A consistência visual depende das imagens e dos prompts.
-- Para clipes importados, a imagem do vídeo pode repetir se a duração solicitada superar o clipe original. Vídeos gerados pela IA são produzidos em trechos novos.
-- Verifique as licenças dos pesos e das vozes antes de uso comercial: [LTX](https://huggingface.co/Lightricks/LTX-Video), [Piper](https://github.com/OHF-Voice/piper1-gpl), [Qwen3-TTS](https://github.com/QwenLM/Qwen3-TTS). Não estão incluídos no GitHub.
-- Servidor somente em 127.0.0.1; não exponha diretamente à internet.
+## Segurança e testes
+Os antigos scripts Python e instaladores ficam no histórico e não são necessários. O botão de renderização local foi desativado no script server.py. A Cloud v0.2 usa apenas HTML/CSS/JS e carrega o cliente Gradio sob demanda. Não inicia GPU/IA local nem instala pacotes. A exportação ainda requer reprodução e codificação em tempo real; prefira 480p e feche outros programas se o PC for fraco.
 
-## Testes
-`python -m unittest test_engine.py` exige FFmpeg para testar renderização. O teste usa clipes sintéticos somente para validar a montagem, não simula uma IA real.
+Para hospedar em GitHub Pages, configure Settings > Pages > Deploy from a branch > main / (root).
