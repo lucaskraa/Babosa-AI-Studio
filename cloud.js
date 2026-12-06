@@ -34,7 +34,8 @@ export async function requestCloud(req,token,kind,ctx,report){
   try{
     report('Conectando ao serviço de IA...');
     const mod=await moduleAPI();check();
-    client=await mod.Client.connect(req.provider,token?{token}:{});
+    const destination=req.provider===PROVIDERS.ltx?"https://lightricks-ltx-2-5.hf.space":req.provider;
+    client=await mod.Client.connect(destination,token?{token}:{});
     check();
     const args=req.args.map(x=>x instanceof Blob?mod.handle_file(x):x);
     job=client.submit(req.endpoint,args);ctx.job=job;
